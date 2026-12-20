@@ -1,6 +1,4 @@
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { readFile } from "node:fs/promises";
 import { randomBytes, randomUUID } from "node:crypto";
 import { io, type Socket } from "socket.io-client";
@@ -16,6 +14,7 @@ import type {
   SessionDto,
   SocketReply,
 } from "../packages/shared/src/index.js";
+import { scanFixtureHostKey } from "./fixture-host-key.js";
 const enabled = process.env.RUN_SSH_INTEGRATION === "1";
 const databaseUrl =
   process.env.TEST_DATABASE_URL ??
@@ -473,14 +472,7 @@ describe.skipIf(!enabled)("real OpenSSH HTTP + websocket gateway", () => {
       hostRequests.find((r) => r.sessionId === unknown.id),
     ).toBeUndefined();
     // Test fixture only: keyscan is not an application trust source.
-    const scan = await promisify(execFile)("ssh-keyscan", [
-      "-p",
-      "22222",
-      "-t",
-      "ed25519",
-      "127.0.0.1",
-    ]);
-    const publicKey = scan.stdout.trim().split(/\s+/).slice(1, 3).join(" ");
+    const publicKey = await scanFixtureHostKey();
     const imported = await request("/api/host-keys", "POST", {
       host: settings.host,
       port: settings.port,

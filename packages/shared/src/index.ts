@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const idSchema = z.string().uuid();
+export const idSchema = z.guid();
 export const sessionStateSchema = z.enum([
   "CREATED",
   "CONNECTING",
@@ -42,7 +42,7 @@ export const apiErrorSchema = z
   .object({
     code: errorCodeSchema,
     message: z.string(),
-    details: z.record(z.string()).optional(),
+    details: z.record(z.string(), z.string()).optional(),
   })
   .strict();
 export interface ApiError {
@@ -94,7 +94,7 @@ export const sshSettingsSchema = z
       // eslint-disable-next-line no-control-regex -- Reject control characters in SSH usernames.
       .regex(/^[^\s\x00-\x1f]+$/),
     hostKeyPolicy: z.enum(["tofu", "strict"]).default("tofu"),
-    terminal: terminalOptionsSchema.default({}),
+    terminal: terminalOptionsSchema.prefault({}),
   })
   .strict();
 export type SshSettings = z.infer<typeof sshSettingsSchema>;
@@ -167,7 +167,7 @@ export const sessionDtoSchema = z
       .object({
         code: errorCodeSchema,
         message: z.string(),
-        details: z.record(z.string()).optional(),
+        details: z.record(z.string(), z.string()).optional(),
       })
       .optional(),
   })
@@ -199,8 +199,8 @@ export const preferencesSchema = z
     theme: z.enum(["classic-light", "classic-dark"]).default("classic-light"),
     sidebarWidth: z.number().int().min(180).max(500).default(260),
     sidebarVisible: z.boolean().default(true),
-    appearance: terminalAppearanceSchema.default({}),
-    terminal: terminalOptionsSchema.default({}),
+    appearance: terminalAppearanceSchema.prefault({}),
+    terminal: terminalOptionsSchema.prefault({}),
   })
   .strict();
 export type Preferences = z.infer<typeof preferencesSchema>;

@@ -233,6 +233,10 @@ try {
     (response) => response.status === 200,
   );
   assert.notEqual(compose(["exec", "-T", "app", "id", "-u"]).trim(), "0");
+  // Check the kernel restrictions inherited by the app from its container init.
+  const initStatus = compose(["exec", "-T", "app", "cat", "/proc/1/status"]);
+  assert.match(initStatus, /^CapBnd:[ \t]+0+$/m);
+  assert.match(initStatus, /^NoNewPrivs:[ \t]+1$/m);
   const appId = compose(["ps", "-q", "app"]).trim();
   assert.equal(
     docker([

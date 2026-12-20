@@ -7,6 +7,51 @@ each phase's implementing agent completed its work. Final static, unit, real-SSH
 browser, backup, capacity, and HTTPS Docker checks passed. This is a single-instance SSH workspace;
 SFTP and additional protocols remain future milestones.
 
+## Security scan remediation (2026-12-20)
+
+- The npm registry confirmed all 34 report entries in the original lockfile,
+  representing 28 distinct advisories across 15 packages. These matches
+  establish affected dependency versions. The separate threat model documents
+  plausible risks and existing controls.
+- Updated runtime and development dependencies, including Fastify Static,
+  Drizzle ORM, Engine.IO, WS, React Router, Vite, Vitest and Zod. The shared
+  schemas preserve existing ID formats and nested configuration defaults with
+  Zod 4. The npm registry bulk check, `pnpm audit --audit-level low` and
+  `pnpm audit --prod --audit-level low` found zero advisories in the new lockfile.
+- Installed with `pnpm install --frozen-lockfile` on Node 24.24.0 and pnpm
+  10.34.7. Typecheck, lint, changed-file formatting, build and the default test
+  suite passed (55 tests passed, 18 integration or load tests skipped). Rollup
+  reported Zod annotation warnings and the Vite bundle-size warning.
+- All 16 real-SSH integration tests and the isolated backup/restore test passed.
+  The strict-trust fixture tests now handle banner comments in `ssh-keyscan`
+  stdout on newer OpenSSH releases.
+- Playwright 1.64.0 on its Ubuntu Noble container passed nine scenarios. The
+  eight-DUT visual comparison differed from the checked-in screenshots in
+  Chromium, Firefox and WebKit on both the original and patched revisions.
+  All three affected scenarios passed their functional checks on rerun with
+  `--ignore-snapshots`.
+- The load benchmark reached 32 concurrent SSH connections, rejected number 33,
+  and verified reattachment and bounded replay. The same-host comparison
+  exceeded the 30 ms command p95 limit on both revisions (51.99 ms before the
+  patch and 52.06 ms after it).
+- The verification image built and `node tests/deployment.smoke.mjs` passed
+  in an isolated HTTPS deployment using the repository's tracked Caddyfile.
+  The smoke checks now include the kernel capability bounding set and
+  `no-new-privileges`. The CI job limits checkout permissions, disables
+  credential persistence and runs the Docker smoke before browser tests.
+  GitHub Actions has yet to run this version of the workflow.
+- Deployed the patched app to the LAN on 2026-12-20 at 13:50 +07:00. The
+  production image filesystem layers match the HTTPS smoke-tested image, and
+  the migration files match the earlier deployment. Only the app container
+  was recreated, which ends live SSH sessions. Caddy and PostgreSQL kept their
+  existing containers. The previous app image is tagged
+  `web-ssh-workspace-app:rollback-89228c7b7df8`.
+- Verified trusted TLS, readiness, the compiled frontend and JavaScript asset,
+  Content Security Policy, and HTTP 401 for an unauthenticated API request at
+  the current LAN origin `https://192.168.3.148:8443`. The running container
+  has Fastify Static 10.1.12, Drizzle ORM 0.45.4, Zod 4.6.7, Engine.IO 6.6.13,
+  WS 8.23.4 and React Router 7.18.8.
+
 ## Milestones
 
 - [x] Phase 0: foundation, agent guidance, security, SSH proof of concept

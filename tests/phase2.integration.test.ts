@@ -1,5 +1,3 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { beforeAll, afterAll, describe, expect, it } from "vitest";
 import { randomBytes, randomUUID } from "node:crypto";
 import { io, type Socket } from "socket.io-client";
@@ -21,6 +19,7 @@ import {
   type ProfileInput,
   type Folder,
 } from "../packages/shared/src/index.js";
+import { scanFixtureHostKey } from "./fixture-host-key.js";
 const enabled = process.env.RUN_SSH_INTEGRATION === "1";
 const databaseUrl =
   process.env.TEST_DATABASE_URL ??
@@ -300,14 +299,7 @@ describe.skipIf(!enabled)("real eight-session workspace lifecycle", () => {
   });
   it("promotes a live Quick Connect profile with strict trust across browser attachment and reconnect", async () => {
     // Fixture-only keyscan establishes an independently imported known host.
-    const scan = await promisify(execFile)("ssh-keyscan", [
-      "-p",
-      "22222",
-      "-t",
-      "ed25519",
-      "127.0.0.1",
-    ]);
-    const publicKey = scan.stdout.trim().split(/\s+/).slice(1, 3).join(" ");
+    const publicKey = await scanFixtureHostKey();
     await json("/api/host-keys", "POST", {
       host: "127.0.0.1",
       port: 22222,

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  apiErrorSchema,
   parseQuickConnect,
   preferencesSchema,
   authResponseSchema,
@@ -7,6 +8,18 @@ import {
 } from "../packages/shared/src/index.js";
 import { randomUUID } from "node:crypto";
 describe("Phase 1 contracts", () => {
+  it("fills nested defaults and accepts only string error details", () => {
+    expect(preferencesSchema.parse({}).appearance.fontSize).toBe(13);
+    expect(parseQuickConnect("admin@dut.lab").terminal.columns).toBe(120);
+    const error = { code: "INVALID_REQUEST", message: "Invalid input" };
+    expect(
+      apiErrorSchema.safeParse({ ...error, details: { field: "host" } })
+        .success,
+    ).toBe(true);
+    expect(
+      apiErrorSchema.safeParse({ ...error, details: { field: 1 } }).success,
+    ).toBe(false);
+  });
   it("parses documented SSH syntax and bracketed IPv6 without shell interpretation", () => {
     expect(parseQuickConnect("ssh admin@dut.lab")).toMatchObject({
       username: "admin",
